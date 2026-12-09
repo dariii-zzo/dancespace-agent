@@ -1,1 +1,4 @@
 saved_requests.jsonl
+.env
+journal.csv
+saved_requests_backup.jsonl
