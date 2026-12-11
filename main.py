@@ -5,6 +5,8 @@ from knowledge_base import (
     schedule
 )
 from journal import log_event, get_report
+import time
+from ai_assistant import get_ai_answer
 
 #ПОДГОТОВКА ТЕКСТА
 def normalize_text(user_text):
@@ -15,7 +17,6 @@ def normalize_text(user_text):
 
 def check_escalation(user_text):
     normalized_text = normalize_text(user_text)
-
     escalation_rules = [
         {
             "keywords": [
@@ -30,7 +31,7 @@ def check_escalation(user_text):
                 "турнире",
                 "турниры",
                 "турнирах",
-                "чемпионат"
+                "чемпионат",
                 "чемпионате"
             ],
             "message": (
@@ -187,7 +188,8 @@ def get_answer(user_text):
         "что такое",
         "описание",
         "про направление",
-        "про танец"
+        "про танец",
+        "в чём суть"
     ]
 
     if style and (
@@ -249,25 +251,51 @@ def main():
             print(get_report())
             continue
 
+        start_time = time.perf_counter()
+
         escalation_message = check_escalation(user_text)
 
         if escalation_message:
+            processing_time = round(
+                time.perf_counter() - start_time, 4
+            )
+
             log_event(
                 user_text,
                 "Передача человеку",
-                "Обращение передано ответственному сотруднику"
+                "Обращение передано ответственному сотруднику",
+                processing_time
             )
+
             print("DANCESPACE:", escalation_message)
             continue
 
         answer, category = get_answer(user_text)
 
         if answer == fallback_answer:
-            result = "Резервный ответ"
+            try:
+                answer = get_ai_answer(user_text)
+                category = "ИИ-ответ"
+                result = "Ответ от ИИ"
+
+            except Exception:
+                answer = fallback_answer
+                category = "Не определена"
+                result = "Резервный ответ"
+
         else:
             result = "Ответ из базы знаний"
 
-        log_event(user_text, category, result)
+        processing_time = round(
+            time.perf_counter() - start_time, 4
+        )
+
+        log_event(
+            user_text,
+            category,
+            result,
+            processing_time
+        )
 
         print("DANCESPACE:", answer)
 
