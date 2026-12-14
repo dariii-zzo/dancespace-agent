@@ -80,6 +80,9 @@ def get_report():
         category = event["category"]
         categories[category] = categories.get(category, 0) + 1
 
+    sam_answers = knowledge_answers + fallback_answers + ai_answers
+    prozent = round((sam_answers/total)*100, 2)
+
     report = (
         "ОТЧЁТ DANCESPACE\n"
         f"Всего обращений: {total}\n"
@@ -87,6 +90,7 @@ def get_report():
         f"Ответов от ИИ: {ai_answers}\n"
         f"Резервных ответов: {fallback_answers}\n"
         f"Передач ответственному сотруднику: {escalations}\n"
+        f"Процент самостоятельных ответов: {prozent}\n"
         "\nПОПУЛЯРНЫЕ КАТЕГОРИИ:\n"
     )
 
