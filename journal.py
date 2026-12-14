@@ -94,7 +94,7 @@ def get_report():
         "\nПОПУЛЯРНЫЕ КАТЕГОРИИ:\n"
     )
 
-    for category, count in categories.items():
+    for category, count in sorted(categories.items(), key=lambda x: x[1], reverse=True):
         report += f"{category}: {count}\n"
 
     return report
